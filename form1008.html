@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>טופס 1008 - השאלת ציוד</title>
+    <!-- טעינת SDK של EmailJS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        // הדבק כאן את המפתחות מחשבון ה-EmailJS שלך
+        (function() {
+            emailjs.init("YOUR_PUBLIC_KEY"); // <-- הדבק כאן את ה-Public Key
+        })();
+    </script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        #form-container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        fieldset {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        legend {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #005a9c;
+            padding: 0 10px;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        #equipment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        #equipment-table th, #equipment-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: right;
+        }
+        #equipment-table th { background-color: #f2f2f2; }
+        #equipment-table input { margin-bottom: 0; }
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        .btn:hover { background-color: #0056b3; }
+        .btn-add { margin-top: 15px; }
+        .btn-remove { background-color: #dc3545; }
+        .btn-remove:hover { background-color: #c82333; }
+        .btn-clear { background-color: #6c757d; margin-top: 10px; }
+        .btn-clear:hover { background-color: #5a6268; }
+        #send-email-btn {
+            background-color: #28a745;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        #send-email-btn:hover { background-color: #218838; }
+        #send-email-btn:disabled { background-color: #aaa; cursor: not-allowed; }
+        .signature-pad {
+            border: 2px dashed #ccc;
+            border-radius: 5px;
+            cursor: crosshair;
+            background-color: #fff;
+            width: 100%;
+        }
+        .signature-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 15px;
+        }
+        .flex-container {
+            display: flex;
+            gap: 20px;
+            justify-content: space-between;
+        }
+        .flex-item { flex: 1; }
+        #status-message {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none; /* מוסתר בהתחלה */
+        }
+        #status-message.success { color: #155724; background-color: #d4edda; }
+        #status-message.error { color: #721c24; background-color: #f8d7da; }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            #form-container { padding: 15px; }
+            .flex-container { flex-direction: column; }
+            h1 { font-size: 1.5em; }
+            #equipment-table th, #equipment-table td { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="form-container">
+        <h1>טופס 1008 - השאלת ציוד</h1>
+
+        <div class="flex-container">
+            <fieldset class="flex-item">
+                <legend>פרטי המשאיל</legend>
+                <label for="lender-name">שם מלא</label>
+                <input type="text" id="lender-name" name="lender-name" value="אלון דרור">
+                <label for="lender-id">מספר אישי</label>
+                <input type="text" id="lender-id" name="lender-id" value="7014088">
+                <label for="lender-unit">יחידה</label>
+                <input type="text" id="lender-unit" name="lender-unit" value="גדוד 5703">
+            </fieldset>
+
+            <fieldset class="flex-item">
+                <legend>פרטי השואל</legend>
+                <label for="borrower-name">שם מלא</label>
+                <input type="text" id="borrower-name" name="borrower-name">
+                <label for="borrower-id">מספר אישי</label>
+                <input type="text" id="borrower-id" name="borrower-id">
+                <label for="borrower-unit">יחידה</label>
+                <input type="text" id="borrower-unit" name="borrower-unit">
+            </fieldset>
+        </div>
+
+        <fieldset>
+            <legend>פירוט הציוד</legend>
+            <table id="equipment-table">
+                <thead>
+                    <tr>
+                        <th>שם הפריט</th>
+                        <th>מספר קטלוגי</th>
+                        <th>כמות</th>
+                        <th>פעולה</th>
+                    </tr>
+                </thead>
+                <tbody id="equipment-tbody"></tbody>
+            </table>
+            <button type="button" id="add-item-btn" class="btn btn-add">הוסף פריט</button>
+        </fieldset>
+
+        <fieldset>
+            <legend>חתימות</legend>
+            <div class="flex-container">
+                <div class="flex-item signature-container">
+                    <label for="lender-signature">חתימת המשאיל</label>
+                    <canvas id="lender-signature" class="signature-pad"></canvas>
+                    <button type="button" class="btn btn-clear" data-canvas="lender-signature">נקה חתימה</button>
+                </div>
+                <div class="flex-item signature-container">
+                    <label for="borrower-signature">חתימת השואל</label>
+                    <canvas id="borrower-signature" class="signature-pad"></canvas>
+                    <button type="button" class="btn btn-clear" data-canvas="borrower-signature">נקה חתימה</button>
+                </div>
+            </div>
+        </fieldset>
+
+        <button type="button" id="send-email-btn" class="btn">שלח במייל</button>
+        <div id="status-message"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const addItemBtn = document.getElementById('add-item-btn');
+            const equipmentTbody = document.getElementById('equipment-tbody');
+
+            const addItemRow = () => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="text" class="item-name" placeholder="שם הפריט"></td>
+                    <td><input type="text" class="item-catalog" placeholder="מ.ק."></td>
+                    <td><input type="number" class="item-quantity" placeholder="כמות" min="1"></td>
+                    <td><button type="button" class="btn btn-remove">הסר</button></td>
+                `;
+                row.querySelector('.btn-remove').addEventListener('click', () => row.remove());
+                equipmentTbody.appendChild(row);
+            };
+            addItemBtn.addEventListener('click', addItemRow);
+            addItemRow();
+
+            const signaturePads = document.querySelectorAll('.signature-pad');
+            function resizeCanvases() {
+                signaturePads.forEach(canvas => {
+                    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                    canvas.width = canvas.offsetWidth * ratio;
+                    canvas.height = (canvas.offsetWidth / 2.5) * ratio;
+                    canvas.getContext("2d").scale(ratio, ratio);
+                });
+            }
+            resizeCanvases();
+            window.addEventListener("resize", resizeCanvases);
+
+            signaturePads.forEach(canvas => {
+                const ctx = canvas.getContext('2d');
+                let drawing = false;
+                const getPosition = (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const clientX = e.clientX || e.touches[0].clientX;
+                    const clientY = e.clientY || e.touches[0].clientY;
+                    return { x: clientX - rect.left, y: clientY - rect.top };
+                };
+                const startDrawing = (e) => {
+                    e.preventDefault();
+                    drawing = true;
+                    ctx.beginPath();
+                    ctx.moveTo(getPosition(e).x, getPosition(e).y);
+                };
+                const draw = (e) => {
+                    if (!drawing) return;
+                    e.preventDefault();
+                    ctx.lineTo(getPosition(e).x, getPosition(e).y);
+                    ctx.stroke();
+                };
+                const stopDrawing = () => { drawing = false; ctx.closePath(); };
+                canvas.addEventListener('mousedown', startDrawing);
+                canvas.addEventListener('mousemove', draw);
+                canvas.addEventListener('mouseup', stopDrawing);
+                canvas.addEventListener('mouseout', stopDrawing);
+                canvas.addEventListener('touchstart', startDrawing, { passive: false });
+                canvas.addEventListener('touchmove', draw, { passive: false });
+                canvas.addEventListener('touchend', stopDrawing);
+            });
+
+            document.querySelectorAll('.btn-clear').forEach(button => {
+                button.addEventListener('click', () => {
+                    const canvas = document.getElementById(button.dataset.canvas);
+                    const ctx = canvas.getContext('2d');
+                    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                    ctx.clearRect(0, 0, canvas.width / ratio, canvas.height / ratio);
+                });
+            });
+
+            // --- שליחת מייל עם EmailJS ---
+            const sendEmailBtn = document.getElementById('send-email-btn');
+            const statusMessage = document.getElementById('status-message');
+
+            sendEmailBtn.addEventListener('click', () => {
+                sendEmailBtn.disabled = true;
+                sendEmailBtn.textContent = 'שולח...';
+                statusMessage.style.display = 'none';
+
+                // איסוף פרטי הציוד לתוך טבלת HTML
+                let equipmentHtml = '<table border="1" style="width:100%; border-collapse: collapse;"><tr><th>שם הפריט</th><th>מ.ק.</th><th>כמות</th></tr>';
+                document.querySelectorAll('#equipment-tbody tr').forEach(row => {
+                    const name = row.querySelector('.item-name').value;
+                    const catalog = row.querySelector('.item-catalog').value;
+                    const quantity = row.querySelector('.item-quantity').value;
+                    if (name) { // רק אם יש שם לפריט
+                        equipmentHtml += `<tr><td style="padding: 5px;">${name}</td><td style="padding: 5px;">${catalog}</td><td style="padding: 5px;">${quantity}</td></tr>`;
+                    }
+                });
+                equipmentHtml += '</table>';
+
+                const templateParams = {
+                    lender_name: document.getElementById('lender-name').value,
+                    lender_id: document.getElementById('lender-id').value,
+                    lender_unit: document.getElementById('lender-unit').value,
+                    borrower_name: document.getElementById('borrower-name').value,
+                    borrower_id: document.getElementById('borrower-id').value,
+                    borrower_unit: document.getElementById('borrower-unit').value,
+                    equipment_list: equipmentHtml,
+                    lender_signature: document.getElementById('lender-signature').toDataURL('image/png'),
+                    borrower_signature: document.getElementById('borrower-signature').toDataURL('image/png')
+                };
+
+                const serviceID = 'default_service'; // <-- שנה אם צריך
+                const templateID = 'YOUR_TEMPLATE_ID'; // <-- הדבק כאן את ה-Template ID
+
+                emailjs.send(serviceID, templateID, templateParams)
+                    .then(() => {
+                        statusMessage.textContent = 'הטופס נשלח בהצלחה!';
+                        statusMessage.className = 'success';
+                        statusMessage.style.display = 'block';
+                        sendEmailBtn.textContent = 'שלח שוב';
+                    }, (err) => {
+                        statusMessage.textContent = 'שגיאה בשליחה: ' + JSON.stringify(err);
+                        statusMessage.className = 'error';
+                        statusMessage.style.display = 'block';
+                        sendEmailBtn.textContent = 'נסה שוב';
+                    })
+                    .finally(() => {
+                        sendEmailBtn.disabled = false;
+                    });
+            });
+        });
+    </script>
+</body>
+</html>
